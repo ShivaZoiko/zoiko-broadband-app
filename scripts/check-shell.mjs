@@ -44,7 +44,7 @@ if (existsSync(join(root, manifestPath))) {
   if (/android:debuggable="true"/.test(m)) fail("Manifest: debuggable must not be set.");
   // Permissions the app requests; entries marked tools:node="remove" strip library permissions and are fine.
   const perms = [...m.matchAll(/<uses-permission android:name="([^"]+)"\s*(tools:node="remove")?/g)].filter((x) => !x[2]).map((x) => x[1]);
-  const allowed = new Set(["android.permission.INTERNET"]);
+  const allowed = new Set(["android.permission.INTERNET", "android.permission.USE_BIOMETRIC", "android.permission.USE_FINGERPRINT"]); // biometric: BiometricPlugin
   for (const p of perms) if (!allowed.has(p)) fail(`Manifest: unexpected permission ${p}. Add it to check-shell.mjs only with a Play justification.`);
 }
 

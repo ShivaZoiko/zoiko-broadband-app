@@ -77,7 +77,7 @@
     <!-- Permissions: only what the app uses. The website needs no camera, microphone or location. -->
     <uses-permission android:name="android.permission.INTERNET" />
 
-    <!-- Added by androidx.credentials for passkeys; Google sign-in doesn't need them, and Play asks for a justification. -->
-    <uses-permission android:name="android.permission.USE_BIOMETRIC" tools:node="remove" />
-    <uses-permission android:name="android.permission.USE_FINGERPRINT" tools:node="remove" />
+    <!-- Fingerprint / face sign-in (BiometricPlugin). USE_FINGERPRINT covers Android 7-8. -->
+    <uses-permission android:name="android.permission.USE_BIOMETRIC" />
+    <uses-permission android:name="android.permission.USE_FINGERPRINT" />
 </manifest>

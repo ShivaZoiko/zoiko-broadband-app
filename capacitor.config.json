@@ -3,7 +3,7 @@
   "appName": "Zoiko Broadband",
   "webDir": "www",
   "server": {
-    "url": "https://zoikobroadband.com",
+    "url": "https://zoikobroadband.com/__app/index.html",
     "allowNavigation": [
       "zoikobroadband.com",
       "www.zoikobroadband.com",
