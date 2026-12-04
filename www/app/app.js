@@ -435,7 +435,8 @@
       })
       .catch(function (err) {
         var m = (err && err.message) || "";
-        if (/cancel/i.test(m)) return;
+        // Android reports some Google set-up problems as "cancelled", so never fail silently.
+        if (/cancel/i.test(m)) m = "Google sign-in didn't complete. Please try again, or sign in with your email and password.";
         toast(m || "Google sign-in failed. Please try again.");
       });
   }
