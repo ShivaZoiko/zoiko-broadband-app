@@ -152,8 +152,9 @@
       }
     );
   }
-  function apiError(data, fallback) {
-    if (!data || typeof data !== "object") return fallback;
+  function apiError(data, fallback, status) {
+    if (status >= 500) return "Our server had a problem (error " + status + "). Please try again later.";
+    if (!data || typeof data !== "object") return fallback + (status ? " (error " + status + ")" : "");
     if (typeof data.error === "string") return data.error;
     if (typeof data.detail === "string") return data.detail;
     if (typeof data.message === "string") return data.message;
@@ -405,7 +406,7 @@
       busy(f, true, "Signing in…");
       api("/api/accounts/login/", { method: "POST", body: { email: email, password: password } })
         .then(function (r) {
-          if (!r.ok || !r.data || !r.data.token) throw new Error(apiError(r.data, "Your email or password is incorrect."));
+          if (!r.ok || !r.data || !r.data.token) throw new Error(apiError(r.data, "Your email or password is incorrect.", r.status));
           saveSession(r.data.token, r.data.user);
           afterSignIn();
         })
@@ -428,7 +429,7 @@
         return api("/api/accounts/social-user/", { method: "POST", body: { provider: "google", access_token: r.idToken } });
       })
       .then(function (r) {
-        if (!r.ok || !r.data || !r.data.token) throw new Error(apiError(r.data, "Google sign-in failed. Please try again."));
+        if (!r.ok || !r.data || !r.data.token) throw new Error(apiError(r.data, "Google sign-in failed. Please try again.", r.status));
         store("zb_keep", "1");
         saveSession(r.data.token, r.data.user);
         afterSignIn();
@@ -518,7 +519,13 @@
       busy(f, true, "Creating account…");
       api("/api/accounts/register/", { method: "POST", body: body })
         .then(function (r) {
-          if (!r.ok) throw new Error(apiError(r.data, "We couldn't create your account. Please try again."));
+          if (r.status >= 500) {
+            // The backend saves the account before sending the verification email, so a server
+            // error here usually means the account exists but the email could not be sent.
+            throw new Error("Your account may have been created, but we couldn't send the verification email (error " + r.status +
+              "). Try signing in, or use \"Forgot your password?\" to get an email. If that fails, contact us.");
+          }
+          if (!r.ok) throw new Error(apiError(r.data, "We couldn't create your account. Please try again.", r.status));
           f.remove();
           $("#done").innerHTML = '<div class="notice ok" style="margin-bottom:14px"><b>Check your email.</b><br>We sent a verification link to ' + esc(body.email) +
             ". Open it on this phone to verify your account, then sign in. If you can't see it, check your spam or junk folder.</div>" +
@@ -545,7 +552,7 @@
       busy(f, true, "Sending…");
       api("/api/accounts/forgot-password/", { method: "POST", body: { email: email } })
         .then(function (r) {
-          if (!r.ok) throw new Error(apiError(r.data, "We couldn't send the link. Please try again."));
+          if (!r.ok) throw new Error(apiError(r.data, "We couldn't send the link. Please try again.", r.status));
           f.remove();
           $("#done").innerHTML = '<div class="notice ok" style="margin-bottom:14px">If an account uses ' + esc(email) +
             ", we've sent a reset link to it. Open the link on this phone to choose a new password.</div>" +
