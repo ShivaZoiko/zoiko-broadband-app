@@ -1,6 +1,8 @@
+diff --git a/apps/accounts/social_providers.py b/apps/accounts/social_providers.py
+index 5a91a90..2e16a1a 100644
 --- a/apps/accounts/social_providers.py
 +++ b/apps/accounts/social_providers.py
-@@ -40,8 +40,52 @@
+@@ -40,8 +40,55 @@ def _truthy(value):
      return str(value).lower() in ("true", "1")
  
  
@@ -13,7 +15,7 @@
 +
 +def verify_google_id_token(id_token):
 +    """Validate a Google ID token (from the Android app's native sign-in) and return
-+    {email, first_name, last_name}.
++    {email, first_name, last_name}, or None if Google does not recognise it as an ID token.
 +
 +    The Android app asks Google for an ID token whose audience is our *web* client ID,
 +    so the same GOOGLE_OAUTH_CLIENT_ID check applies. tokeninfo verifies the signature
@@ -21,7 +23,7 @@
 +    """
 +    resp = _get(GOOGLE_TOKENINFO, id_token=id_token)
 +    if resp.status_code != 200:
-+        raise SocialAuthError("Invalid or expired Google token.")
++        return None  # not a valid ID token; the caller tries it as an access token
 +    info = resp.json()
 +
 +    client_id = getattr(settings, "GOOGLE_OAUTH_CLIENT_ID", None)
@@ -46,10 +48,13 @@
 +    """Validate a Google access token and return {email, first_name, last_name}.
 +
 +    The Android app sends a Google *ID token* (a JWT) in the same access_token field;
-+    that is verified by verify_google_id_token. Web access tokens are not JWTs.
++    that is verified by verify_google_id_token. Anything Google does not accept as an
++    ID token falls through to the original access-token check, so web sign-in is unchanged.
 +    """
 +    if _looks_like_jwt(access_token):
-+        return verify_google_id_token(access_token)
++        result = verify_google_id_token(access_token)
++        if result is not None:
++            return result
 +
      # 1) tokeninfo validates the token and exposes its audience + verified email.
      resp = _get(GOOGLE_TOKENINFO, access_token=access_token)

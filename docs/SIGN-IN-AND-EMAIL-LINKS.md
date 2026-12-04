@@ -27,7 +27,7 @@ The app side is done in this repo. Each feature also needs one change outside it
    Without this, the picker fails with "Developer console is not set up correctly".
 2. **Django backend** (`zoikobroadband-python`): apply [`backend/0001-accept-google-id-token-from-android-app.patch`](backend/0001-accept-google-id-token-from-android-app.patch) and deploy.
    - The patch changes one file. It accepts a Google ID token in the existing `access_token` field and verifies the signature (through Google's tokeninfo), the audience (= `GOOGLE_OAUTH_CLIENT_ID`), the issuer and the verified email.
-   - Web sign-in is unaffected, because web access tokens are not JWTs.
+   - Web sign-in is unaffected: web access tokens are not JWTs, and any token Google does not accept as an ID token falls through to the original access-token check.
    - Apply it with `git apply docs/backend/0001-...patch` from the Django repo root.
    - Without it, the picker works but the backend answers "Invalid or expired Google token".
 
@@ -48,6 +48,8 @@ The app declares both as Android App Links (`AndroidManifest.xml`) and accepts o
 | `https://api.zoikobroadband.com/.well-known/assetlinks.json` | `zoikobroadband-python` | [`backend/0002-serve-assetlinks-json-on-api-host.patch`](backend/0002-serve-assetlinks-json-on-api-host.patch): adds `core/assetlinks.json` and a small view in `core/urls.py` |
 
 Apply each from its repo root with `git apply <path-to-patch>`, commit and push to `main`; both repos deploy on push.
+
+**Already applied an earlier 0001/0002?** Apply [`backend/0003-safer-google-fallback-and-assetlinks-404.patch`](backend/0003-safer-google-fallback-and-assetlinks-404.patch) on top. It makes the Google check fall back to the access-token check, and makes a missing `core/assetlinks.json` give a 404 instead of stopping the API at startup. Fresh applies of 0001 and 0002 already include it.
 
 Each URL must return HTTP 200, `Content-Type: application/json`, and no redirect. If nginx handles `/.well-known/` itself (for example for certbot), make sure it still passes `assetlinks.json` through. Check after deploying:
 

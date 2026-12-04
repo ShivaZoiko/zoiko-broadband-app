@@ -1,0 +1,71 @@
+diff --git a/apps/accounts/social_providers.py b/apps/accounts/social_providers.py
+index 52fcd64..2e16a1a 100644
+--- a/apps/accounts/social_providers.py
++++ b/apps/accounts/social_providers.py
+@@ -49,7 +49,7 @@ def _looks_like_jwt(token):
+ 
+ def verify_google_id_token(id_token):
+     """Validate a Google ID token (from the Android app's native sign-in) and return
+-    {email, first_name, last_name}.
++    {email, first_name, last_name}, or None if Google does not recognise it as an ID token.
+ 
+     The Android app asks Google for an ID token whose audience is our *web* client ID,
+     so the same GOOGLE_OAUTH_CLIENT_ID check applies. tokeninfo verifies the signature
+@@ -57,7 +57,7 @@ def verify_google_id_token(id_token):
+     """
+     resp = _get(GOOGLE_TOKENINFO, id_token=id_token)
+     if resp.status_code != 200:
+-        raise SocialAuthError("Invalid or expired Google token.")
++        return None  # not a valid ID token; the caller tries it as an access token
+     info = resp.json()
+ 
+     client_id = getattr(settings, "GOOGLE_OAUTH_CLIENT_ID", None)
+@@ -81,10 +81,13 @@ def verify_google(access_token):
+     """Validate a Google access token and return {email, first_name, last_name}.
+ 
+     The Android app sends a Google *ID token* (a JWT) in the same access_token field;
+-    that is verified by verify_google_id_token. Web access tokens are not JWTs.
++    that is verified by verify_google_id_token. Anything Google does not accept as an
++    ID token falls through to the original access-token check, so web sign-in is unchanged.
+     """
+     if _looks_like_jwt(access_token):
+-        return verify_google_id_token(access_token)
++        result = verify_google_id_token(access_token)
++        if result is not None:
++            return result
+ 
+     # 1) tokeninfo validates the token and exposes its audience + verified email.
+     resp = _get(GOOGLE_TOKENINFO, access_token=access_token)
+diff --git a/core/urls.py b/core/urls.py
+index 8f2047d..ac5a72a 100644
+--- a/core/urls.py
++++ b/core/urls.py
+@@ -1,6 +1,6 @@
+ from django.contrib import admin
+ from django.urls import path, include
+-from django.http import HttpResponse, JsonResponse
++from django.http import Http404, HttpResponse, JsonResponse
+ from django.conf import settings
+ from django.conf.urls.static import static
+ from django.views.decorators.cache import cache_control
+@@ -11,13 +11,18 @@ import json
+ # Android App Links (Zoiko Broadband app, com.zoikobroadband.app): lets email-verification
+ # links (/api/accounts/verify/...) open in the app. Must be served with HTTP 200,
+ # Content-Type application/json and no redirect. Fingerprints live in core/assetlinks.json.
+-_ASSETLINKS = json.loads((Path(__file__).resolve().parent / "assetlinks.json").read_text(encoding="utf-8"))
++# Read per request, so a missing or broken file gives a 404 here instead of stopping the API.
++_ASSETLINKS_FILE = Path(__file__).resolve().parent / "assetlinks.json"
+ 
+ 
+ @require_GET
+ @cache_control(public=True, max_age=3600)
+ def assetlinks(request):
+-    return JsonResponse(_ASSETLINKS, safe=False)
++    try:
++        data = json.loads(_ASSETLINKS_FILE.read_text(encoding="utf-8"))
++    except (OSError, ValueError):
++        raise Http404("assetlinks.json not configured")
++    return JsonResponse(data, safe=False)
+ 
+ 
+ def home(request):
