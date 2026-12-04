@@ -153,7 +153,10 @@
     );
   }
   function apiError(data, fallback, status) {
-    if (status >= 500) return "Our server had a problem (error " + status + "). Please try again later.";
+    if (status >= 500) {
+      if (data && typeof data.error === "string") return data.error; // e.g. 503 "We couldn't send the email…"
+      return "Our server had a problem (error " + status + "). Please try again later.";
+    }
     if (!data || typeof data !== "object") return fallback + (status ? " (error " + status + ")" : "");
     if (typeof data.error === "string") return data.error;
     if (typeof data.detail === "string") return data.detail;
@@ -519,7 +522,7 @@
       busy(f, true, "Creating account…");
       api("/api/accounts/register/", { method: "POST", body: body })
         .then(function (r) {
-          if (r.status >= 500) {
+          if (r.status >= 500 && !(r.data && typeof r.data.error === "string")) {
             // The backend saves the account before sending the verification email, so a server
             // error here usually means the account exists but the email could not be sent.
             throw new Error("Your account may have been created, but we couldn't send the verification email (error " + r.status +

@@ -82,6 +82,7 @@ Keep the upload key in `zoiko-broadband/keys/` (next to this repo, outside git):
 | 4 | Google sign-in | App side done | Needs an Android OAuth client in Google Cloud Console plus the Django patch in `docs/backend/`. See [docs/SIGN-IN-AND-EMAIL-LINKS.md](docs/SIGN-IN-AND-EMAIL-LINKS.md). Facebook is not configured on the backend at all. |
 | 5 | Push notifications | Not started | Firebase project, `google-services.json`, plus a backend device-token endpoint (guide 7.4) |
 | 6 | Platform security issues (client-set Stripe amount, unauthenticated BT order route, password hash in login response, reset-link poisoning) | Platform | Fix in the platform repos before release |
+| 9 | Sign-up and password-reset emails fail on the live API (error 500; the account is saved but no email is sent) | Platform | Apply `docs/backend/0004-handle-email-send-failures.patch` (rolls the account back and returns a clear 503), then the mailbox / SMTP owner must fix sending from `info@zoikobroadband.com`. Production also runs with `DEBUG = True` |
 | 8 | Customer data for Home / Broadband / Bills (plan, line status, speeds, bills) | Backend | Needs API endpoints; the screens show honest placeholders until then |
 | 7 | Device testing (guide 8.6 matrix) and Play declarations (guide 11.6) | To do | After 1–4 |
 
