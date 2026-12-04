@@ -1,0 +1,9 @@
+* text=auto eol=lf
+*.bat text eol=crlf
+gradlew text eol=lf
+# The Django patch targets files with CRLF line endings; keep its bytes exactly.
+*.patch -text
+*.apk binary
+*.aab binary
+*.jar binary
+*.png binary

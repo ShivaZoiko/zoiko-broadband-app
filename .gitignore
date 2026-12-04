@@ -1,0 +1,24 @@
+node_modules/
+.DS_Store
+Thumbs.db
+*.log
+
+# Release outputs copied to the repo root by build scripts.
+# The current release (broadband.apk / broadband.aab) is committed on purpose; others are not.
+*.apk
+*.aab
+*.apks
+!/broadband.apk
+!/broadband.aab
+
+# Signing: never commit (guide 10.3)
+*.jks
+*.keystore
+keystore.properties
+*.pwd
+
+# Firebase config is added per environment, not committed
+google-services.json
+
+.env
+.env.*

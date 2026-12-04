@@ -1,0 +1,12 @@
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "com.zoikobroadband.app",
+      "sha256_cert_fingerprints": [
+        "94:24:2F:06:9E:43:D5:CF:A9:29:4E:4B:B9:4E:B1:D4:9A:DB:7C:53:01:CF:61:4D:E7:A9:AF:96:26:7D:35:33"
+      ]
+    }
+  }
+]

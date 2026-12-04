@@ -1,0 +1,37 @@
+{
+  "name": "zoiko-broadband-app",
+  "version": "1.0.0",
+  "description": "Zoiko Broadband Android app: Capacitor 8 shell around https://zoikobroadband.com",
+  "scripts": {
+    "check": "node scripts/check-shell.mjs",
+    "sync": "npm run check && cap sync android",
+    "open:android": "cap open android",
+    "run:android": "npm run sync && cap run android",
+    "build:debug": "npm run sync && node scripts/gradle.mjs assembleDebug",
+    "build:release": "npm run sync && node scripts/gradle.mjs assembleRelease bundleRelease --copy",
+    "test:android": "node scripts/gradle.mjs testDebugUnitTest lintDebug"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/ShivaZoiko/zoiko-broadband-app.git"
+  },
+  "license": "UNLICENSED",
+  "type": "commonjs",
+  "bugs": {
+    "url": "https://github.com/ShivaZoiko/zoiko-broadband-app/issues"
+  },
+  "homepage": "https://github.com/ShivaZoiko/zoiko-broadband-app#readme",
+  "dependencies": {
+    "@capacitor/android": "^8.6.3",
+    "@capacitor/app": "^8.1.2",
+    "@capacitor/core": "^8.6.3",
+    "@capacitor/splash-screen": "^8.0.2"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^8.6.3"
+  },
+  "private": true,
+  "engines": {
+    "node": ">=22"
+  }
+}

@@ -1,0 +1,34 @@
+{
+  "appId": "com.zoikobroadband.app",
+  "appName": "Zoiko Broadband",
+  "webDir": "www",
+  "server": {
+    "url": "https://zoikobroadband.com",
+    "allowNavigation": [
+      "zoikobroadband.com",
+      "www.zoikobroadband.com",
+      "api.zoikobroadband.com",
+      "js.stripe.com",
+      "hooks.stripe.com",
+      "m.stripe.network"
+    ]
+  },
+  "android": {
+    "allowMixedContent": false,
+    "webContentsDebuggingEnabled": false
+  },
+  "plugins": {
+    "App": {
+      "disableBackButtonHandler": true
+    },
+    "SystemBars": {
+      "insetsHandling": "native"
+    },
+    "SplashScreen": {
+      "launchShowDuration": 1000,
+      "launchAutoHide": true,
+      "backgroundColor": "#ffffff",
+      "showSpinner": false
+    }
+  }
+}

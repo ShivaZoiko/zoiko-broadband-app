@@ -1,0 +1,9 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Zoiko Broadband</string>
+    <string name="title_activity_main">Zoiko Broadband</string>
+    <string name="package_name">com.zoikobroadband.app</string>
+    <string name="custom_url_scheme">com.zoikobroadband.app</string>
+    <!-- The website's Google OAuth *web* client ID (public). Must equal Django's GOOGLE_OAUTH_CLIENT_ID. -->
+    <string name="google_server_client_id" translatable="false">547329257469-b37a10q39ipdrf21jjldn1g727ta747h.apps.googleusercontent.com</string>
+</resources>
