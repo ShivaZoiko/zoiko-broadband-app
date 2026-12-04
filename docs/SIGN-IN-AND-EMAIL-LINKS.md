@@ -40,12 +40,23 @@ The app side is done in this repo. Each feature also needs one change outside it
 
 The app declares both as Android App Links (`AndroidManifest.xml`) and accepts only these hosts and paths (`AppLinks.java`). Android opens them in the app **only after it verifies each domain**. Until then, it opens them in the browser, which still works.
 
-**Needed outside this repo:** publish [`web/assetlinks.json`](web/assetlinks.json) at **both** of these URLs:
+**Needed outside this repo:** publish [`web/assetlinks.json`](web/assetlinks.json) at **both** of these URLs. Ready-made patches:
 
-- `https://zoikobroadband.com/.well-known/assetlinks.json`: in `zoikobroadband-react`, add it as `public/.well-known/assetlinks.json`.
-- `https://api.zoikobroadband.com/.well-known/assetlinks.json`: serve the same file from nginx (or a Django view) on the API host.
+| URL | Repo | Patch |
+|---|---|---|
+| `https://zoikobroadband.com/.well-known/assetlinks.json` | `zoikobroadband-react` | [`web/0001-add-assetlinks-json.patch`](web/0001-add-assetlinks-json.patch): adds `public/.well-known/assetlinks.json` |
+| `https://api.zoikobroadband.com/.well-known/assetlinks.json` | `zoikobroadband-python` | [`backend/0002-serve-assetlinks-json-on-api-host.patch`](backend/0002-serve-assetlinks-json-on-api-host.patch): adds `core/assetlinks.json` and a small view in `core/urls.py` |
 
-Each must return HTTP 200, `Content-Type: application/json`, and no redirect. After the first Play upload, add the Play app-signing SHA-256 to `sha256_cert_fingerprints` in both copies.
+Apply each from its repo root with `git apply <path-to-patch>`, commit and push to `main`; both repos deploy on push.
+
+Each URL must return HTTP 200, `Content-Type: application/json`, and no redirect. If nginx handles `/.well-known/` itself (for example for certbot), make sure it still passes `assetlinks.json` through. Check after deploying:
+
+```
+curl -sI https://zoikobroadband.com/.well-known/assetlinks.json      # 200, application/json
+curl -sI https://api.zoikobroadband.com/.well-known/assetlinks.json  # 200, application/json
+```
+
+After the first Play upload, add the Play app-signing SHA-256 to `sha256_cert_fingerprints` in both copies (`public/.well-known/assetlinks.json` and `core/assetlinks.json`).
 
 Check on a phone with the app installed:
 
